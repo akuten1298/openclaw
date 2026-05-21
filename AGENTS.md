@@ -183,3 +183,14 @@ Skills own workflows; root owns hard policy and routing.
 - Local-only `.agents` ignores: `.git/info/exclude`, not repo `.gitignore`.
 - Provider tool schemas: prefer flat string enum helpers over `Type.Union([Type.Literal(...)])`; some providers reject `anyOf`.
 - External messaging: no token-delta channel messages. Follow `docs/concepts/streaming.md`.
+
+## Cursor Cloud specific instructions
+
+- Node 22.19+ is pre-installed; pnpm 11.1.0 via corepack. Update script is `pnpm install`.
+- Build before testing gateway or CLI changes: `pnpm build` (takes ~2 min, uses tsdown).
+- Dev gateway (isolated state, no channels): `OPENCLAW_SKIP_CHANNELS=1 pnpm openclaw --dev gateway --force`. Health: `curl -s http://127.0.0.1:19001/healthz`.
+- Lint: `node scripts/run-oxlint.mjs` (the sharded `pnpm lint` may hang in constrained VMs; the direct script works).
+- Tests: `pnpm test <path-or-filter>` for narrow runs. Avoid concurrent Vitest in one worktree.
+- Typecheck: `pnpm tsgo` (never `tsc --noEmit`). Format: `pnpm format` (oxfmt, not Prettier).
+- No external databases or services needed; state is file-based under `~/.openclaw/`.
+- AI provider API keys are required only for live agent turns, not for tests/build/lint.
